@@ -29,11 +29,14 @@ class StoreCommentReferenceUrlTest extends TestCase
             $this->markTestSkipped('The fob-comment plugin is not active.');
         }
 
-        // These tests post without a captcha answer, so a site with captcha or the comment rate
-        // limit switched on must not fail them.
+        // These tests post without a captcha answer and with example.com emails, so a site with
+        // captcha, the comment rate limit or DNS email checks switched on must not fail them.
         Setting::set([
             'enable_captcha' => false,
             'enable_math_captcha' => false,
+            'email_rules_strict' => false,
+            'email_rules_dns' => false,
+            'email_rules_spoof' => false,
             'fob_comment_enable_recaptcha' => false,
             'fob_comment_rate_limit_seconds' => 0,
         ]);

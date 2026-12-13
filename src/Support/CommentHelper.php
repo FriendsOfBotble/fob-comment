@@ -84,6 +84,74 @@ class CommentHelper
         return (int) setting('fob_comment_rate_limit_seconds', 15);
     }
 
+    /**
+     * Most links a front comment may contain. 0 means no limit; a blank value keeps the default.
+     */
+    public static function getMaxLinks(): int
+    {
+        $maxLinks = setting('fob_comment_max_links');
+
+        return $maxLinks === null || $maxLinks === '' ? 2 : max(0, (int) $maxLinks);
+    }
+
+    /**
+     * A link starts with http(s):// or www. - "https://www." is one link, not two.
+     */
+    public static function countLinks(string $text): int
+    {
+        return preg_match_all('/https?:\/\/(?:www\.)?|\bwww\./i', $text);
+    }
+
+    /**
+     * Keywords saved by the tag input as [{"value": "casino"}, ...], like the contact plugin.
+     * A value saved as plain text is read as a comma or line separated list.
+     */
+    public static function getBlacklistKeywords(): array
+    {
+        $value = trim((string) setting('fob_comment_blacklist_keywords', ''));
+
+        if ($value === '') {
+            return [];
+        }
+
+        $keywords = json_decode($value, true);
+
+        if (! is_array($keywords)) {
+            $keywords = preg_split('/[,\r\n]+/', $value);
+        }
+
+        return collect($keywords)
+            ->map(fn ($keyword) => trim((string) (is_array($keyword) ? ($keyword['value'] ?? '') : $keyword)))
+            ->filter()
+            ->unique(fn (string $keyword) => mb_strtolower($keyword))
+            ->values()
+            ->all();
+    }
+
+    /**
+     * The first blacklisted keyword found in the text, case-insensitively. A keyword that starts
+     * or ends with a letter or digit must not be part of a longer word on that side ("bet" does
+     * not match "better"); one that starts or ends with punctuation (".ru") matches anywhere.
+     */
+    public static function findBlacklistKeyword(?string $text): ?string
+    {
+        if ($text === null || $text === '') {
+            return null;
+        }
+
+        foreach (self::getBlacklistKeywords() as $keyword) {
+            $pattern = (preg_match('/^[\p{L}\p{N}_]/u', $keyword) ? '(?<![\p{L}\p{N}_])' : '')
+                . preg_quote($keyword, '/')
+                . (preg_match('/[\p{L}\p{N}_]$/u', $keyword) ? '(?![\p{L}\p{N}_])' : '');
+
+            if (preg_match('/' . $pattern . '/iu', $text)) {
+                return $keyword;
+            }
+        }
+
+        return null;
+    }
+
     public static function isAllowAuthorDelete(): bool
     {
         return setting('fob_comment_allow_author_delete', false);

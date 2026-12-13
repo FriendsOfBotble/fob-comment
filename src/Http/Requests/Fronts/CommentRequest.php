@@ -49,6 +49,22 @@ class CommentRequest extends Request
             ...(new BaseCommentRequest())->rules(),
         ];
 
+        $rules['content'][] = function (string $attribute, mixed $value, Closure $fail): void {
+            $maxLinks = CommentHelper::getMaxLinks();
+
+            if ($maxLinks > 0 && is_string($value) && CommentHelper::countLinks($value) > $maxLinks) {
+                $fail(trans('plugins/fob-comment::comment.front.too_many_links', ['max' => $maxLinks]));
+            }
+        };
+
+        foreach (['content', 'name', 'email', 'website'] as $field) {
+            $rules[$field][] = function (string $attribute, mixed $value, Closure $fail): void {
+                if (is_string($value) && CommentHelper::findBlacklistKeyword($value) !== null) {
+                    $fail(trans('plugins/fob-comment::comment.front.blacklisted_keyword'));
+                }
+            };
+        }
+
         if (CommentHelper::isEnableReCaptcha()) {
             $rules = [...$rules, ...Captcha::rules()];
         }

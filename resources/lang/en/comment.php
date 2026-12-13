@@ -60,6 +60,8 @@ return [
         'comment_deleted_message' => 'Your comment has been deleted successfully.',
         'delete_not_authorized' => 'You are not authorized to delete this comment.',
         'rate_limit_error' => 'You are commenting too fast. Please wait :seconds seconds before posting another comment.',
+        'too_many_links' => 'Your comment contains too many links. Please use no more than :max.',
+        'blacklisted_keyword' => 'Your comment contains words that are not allowed.',
     ],
 
     'enums' => [
@@ -121,6 +123,11 @@ return [
             'comment_moderation_help' => 'All comments must be manually approved by an admin before displaying on the frontend.',
             'rate_limit_seconds' => 'Rate limit (seconds)',
             'rate_limit_seconds_help' => 'Minimum time in seconds between comments from the same user. Set to 0 to disable rate limiting.',
+            'max_links' => 'Maximum links per comment',
+            'max_links_help' => 'Comments with more links than this are rejected. Spam comments usually carry several links. Set to 0 to allow any number of links.',
+            'blacklist_keywords' => 'Blacklisted keywords',
+            'blacklist_keywords_placeholder' => 'Type a keyword and press Enter',
+            'blacklist_keywords_help' => 'Comments whose content, name, email or website contain one of these words are rejected. Whole words only, not case-sensitive.',
             'show_comment_cookie_consent' => 'Show comments cookies checkbox',
             'show_comment_cookie_consent_help' => 'When enabled, visitors can save their name, email, and website in their browser for future comments.',
             'email_optional' => 'Make email field optional',

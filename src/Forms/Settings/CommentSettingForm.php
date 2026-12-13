@@ -2,6 +2,7 @@
 
 namespace FriendsOfBotble\Comment\Forms\Settings;
 
+use Botble\Base\Facades\Assets;
 use Botble\Base\Facades\Html;
 use Botble\Base\Forms\FieldOptions\ColorFieldOption;
 use Botble\Base\Forms\FieldOptions\MediaImageFieldOption;
@@ -9,12 +10,14 @@ use Botble\Base\Forms\FieldOptions\NumberFieldOption;
 use Botble\Base\Forms\FieldOptions\OnOffFieldOption;
 use Botble\Base\Forms\FieldOptions\RadioFieldOption;
 use Botble\Base\Forms\FieldOptions\SelectFieldOption;
+use Botble\Base\Forms\FieldOptions\TextareaFieldOption;
 use Botble\Base\Forms\Fields\ColorField;
 use Botble\Base\Forms\Fields\MediaImageField;
 use Botble\Base\Forms\Fields\NumberField;
 use Botble\Base\Forms\Fields\OnOffCheckboxField;
 use Botble\Base\Forms\Fields\RadioField;
 use Botble\Base\Forms\Fields\SelectField;
+use Botble\Base\Forms\Fields\TextareaField;
 use Botble\Base\Forms\FormAbstract;
 use Botble\Captcha\Facades\Captcha;
 use Botble\Setting\Forms\SettingForm;
@@ -26,6 +29,12 @@ class CommentSettingForm extends SettingForm
     public function setup(): void
     {
         parent::setup();
+
+        Assets::addStylesDirectly('vendor/core/core/base/libraries/tagify/tagify.css')
+            ->addScriptsDirectly([
+                'vendor/core/core/base/libraries/tagify/tagify.js',
+                'vendor/core/core/base/js/tags.js',
+            ]);
 
         $this
             ->setValidatorClass(CommentSettingRequest::class)
@@ -96,6 +105,26 @@ class CommentSettingForm extends SettingForm
                     ->label(trans('plugins/fob-comment::comment.settings.form.rate_limit_seconds'))
                     ->helperText(trans('plugins/fob-comment::comment.settings.form.rate_limit_seconds_help'))
                     ->value(CommentHelper::getRateLimitSeconds())
+                    ->toArray()
+            )
+            ->add(
+                'fob_comment_max_links',
+                NumberField::class,
+                NumberFieldOption::make()
+                    ->label(trans('plugins/fob-comment::comment.settings.form.max_links'))
+                    ->helperText(trans('plugins/fob-comment::comment.settings.form.max_links_help'))
+                    ->value(CommentHelper::getMaxLinks())
+                    ->toArray()
+            )
+            ->add(
+                'fob_comment_blacklist_keywords',
+                TextareaField::class,
+                TextareaFieldOption::make()
+                    ->addAttribute('class', 'tags form-control')
+                    ->label(trans('plugins/fob-comment::comment.settings.form.blacklist_keywords'))
+                    ->placeholder(trans('plugins/fob-comment::comment.settings.form.blacklist_keywords_placeholder'))
+                    ->helperText(trans('plugins/fob-comment::comment.settings.form.blacklist_keywords_help'))
+                    ->value(setting('fob_comment_blacklist_keywords'))
                     ->toArray()
             );
     }

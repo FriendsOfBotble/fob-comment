@@ -16,6 +16,8 @@ class CommentSettingRequest extends Request
             'fob_comment_disable_guest_comment' => [$onOffRule],
             'fob_comment_comment_moderation' => [$onOffRule],
             'fob_comment_rate_limit_seconds' => ['nullable', 'integer', 'min:0'],
+            'fob_comment_max_links' => ['nullable', 'integer', 'min:0', 'max:100'],
+            'fob_comment_blacklist_keywords' => ['nullable', 'string', 'max:10000'],
             'fob_comment_show_comment_cookie_consent' => [$onOffRule],
             'fob_comment_email_optional' => [$onOffRule],
             'fob_comment_show_website_field' => [$onOffRule],

@@ -2,6 +2,11 @@
 
 All notable changes to `fob-comment` will be documented in this file
 
+## 1.6.0 - 2026-12-14
+
+- Add: spam filter for front comments and replies. **Maximum links per comment** (default 2, 0 = no limit) rejects link spam that gets past reCAPTCHA through paid captcha solvers. **Blacklisted keywords** rejects a comment whose content, name, email or website contains one of the words (whole words, not case-sensitive). Both are in Settings → FOB Comment. Comments written in the admin are not filtered. Sites that never saved the setting get the limit of 2 right after updating.
+- Fix: comment feature tests no longer fail on sites with strict, DNS or spoof email checks enabled.
+
 ## 1.5.0 - 2026-11-25
 
 - Add: `fob_comment_reference_types` filter, so plugins can allow comments on public models that are not registered with the slug helper (e.g. marketplace products). Account models stay rejected.
